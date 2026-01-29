@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.git
+.gitignore
+.pytest_cache
+.coverage
+.env
+*.log
+README.md
+game_client_demo.pycred.json
