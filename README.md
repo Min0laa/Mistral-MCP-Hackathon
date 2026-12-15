@@ -1,57 +1,45 @@
-# 🎯 Quiz Game MCP — Mistral AI × MCP Hackathon
+# Quiz Game MCP
 
-> Real-time multiplayer quiz powered by Mistral AI with full Model Context Protocol (MCP) integration.
+**Mistral AI × MCP Hackathon, Paris (2025)**
 
-Built in 48h at the **Mistral AI × MCP Hackathon** (2025).
+A multiplayer quiz where an AI agent can play next to humans. Mistral writes the questions for any theme, and an MCP server exposes the game as tools, so an assistant such as Claude or Le Chat can join a session, answer and read the scores.
 
-## 🚀 What it does
+<!-- Add a screenshot of a game session here: ![Game](docs/game.png) -->
 
-Players join a live quiz where every question is generated on the fly by **Mistral AI** based on a chosen theme. What makes it unique: an **MCP server** exposes the game as a tool — meaning any AI assistant (Claude, GPT, etc.) can interact with it programmatically.
+## How it works
 
-```
-User → selects theme → Mistral generates questions → real-time multiplayer scoring
-AI assistant → MCP → add users, fetch questions, get scores
-```
+1. **Create a session** (`backend/game_api.py`). The FastAPI service takes a theme, asks `mistral-medium` for multiple-choice questions, and stores the session and its questions in Firestore.
+2. **Let an AI agent play** (`mcpserver/`). A FastMCP server exposes four tools on the same Firestore data: `add_player`, `get_next_question`, `submit_answer` and `get_scores`. Any MCP client can connect to it and play like a human player.
+3. **Play in the browser** (`frontend/`). A Next.js app to create a session, join it with a code and follow the game.
 
-## 🏗 Architecture
+## Team and my part
 
-| Layer | Tech |
-|-------|------|
-| Frontend | Next.js (React) |
-| Backend | FastAPI (Python) |
-| AI | Mistral AI LLM API |
-| MCP Server | FastMCP |
-| Infra | Docker Compose |
+Built in a team at the hackathon. **My part: the game backend** (`backend/game_api.py`): session creation, question generation with Mistral, and storage in Firestore.
 
-## ✨ Key Features
+## Run
 
-- **AI question generation** — Mistral creates unique questions per theme in real-time
-- **MCP server** — exposes game actions as tools for AI assistants (add users, fetch questions, get leaderboard)
-- **Multiplayer** — live scoring across multiple players
-- **Full-stack** — single `docker-compose up` to run everything
-
-## 🛠 Setup
+Requires Python 3.13 (3.11 for the game API alone) with [uv](https://docs.astral.sh/uv/), Node.js, a Mistral API key and a Firebase service account.
 
 ```bash
-# Clone & run everything
-git clone https://github.com/Min0laa/Mistral-MCP-Hackathon
-cd Mistral-MCP-Hackathon
-docker-compose up
+# Game API
+cd backend
+uv run game_api.py            # or: docker compose up (reads backend/.env)
 
-# Or run individually:
-# Backend
-cd backend && uv run game_api.py
+# MCP server
+cd mcpserver
+uv run main.py                # serves MCP over HTTP on port 7860
 
 # Frontend
-cd frontend && npm run dev
+cd frontend
+npm install && npm run dev
 ```
 
-## 🧠 What I learned
+Environment variables: `MISTRAL_API_KEY` for the game API. Both services read Firestore: on Google Cloud they use the default credentials; locally, set `GCP_DEPLOYMENT=false` and put the service account JSON in `FIREBASE_SERVICE_ACCOUNT_KEY`.
 
-- How MCP (Model Context Protocol) works and how to expose any app as an AI tool
-- Streaming responses from Mistral API
-- Building real-time multiplayer logic with FastAPI WebSockets
+## Limits
 
-## 👤 Author
+This is a 48-hour prototype. The waiting room in the frontend refreshes by polling, and some of its data is still mocked; real-time updates over WebSockets were not built.
 
-**Sacha Morin** — [LinkedIn](https://linkedin.com/in/sacha-morin60) · [GitHub](https://github.com/Min0laa)
+## Stack
+
+Python · FastAPI · Mistral API · FastMCP · Firestore · Next.js · Docker
